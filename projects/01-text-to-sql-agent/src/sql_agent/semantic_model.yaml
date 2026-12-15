@@ -1,0 +1,99 @@
+# Semantic layer for the dealer-sales database. Like a Snowflake Cortex Analyst semantic model,
+# it gives the LLM business meaning that raw DDL cannot: descriptions, synonyms, metric
+# definitions, business rules, and verified example queries.
+name: dealer_sales
+description: Heavy-equipment manufacturer selling machines and parts through an independent dealer network.
+
+tables:
+  - name: dealers
+    description: Independent dealers (distributors) that buy equipment and parts. One row per dealer.
+    synonyms: [dealer, distributor, partner, customer, account, region, country, territory]
+    columns:
+      dealer_id: Unique dealer identifier.
+      dealer_name: Dealer business name.
+      region: "Sales region: 'North America', 'Europe', 'Asia Pacific', or 'Latin America'."
+      country: Country where the dealer operates.
+      onboarded_date: Date the dealer joined the network (ISO-8601 text).
+
+  - name: products
+    description: Product catalog of machines, engines, generators, and replacement parts with list prices.
+    synonyms: [product, item, sku, machine, equipment, model, part, category, catalog, list price]
+    columns:
+      product_id: Unique product identifier.
+      product_name: Product name, e.g. 'EX-320 Excavator' or 'Track Roller'.
+      category: "Product category: 'Excavators', 'Wheel Loaders', 'Dozers', 'Generators', 'Engines', or 'Parts'."
+      list_price: Catalog list price in USD before dealer discounts.
+
+  - name: orders
+    description: Order headers placed by dealers, with lifecycle status and ship date. One row per order.
+    synonyms: [order, purchase, sale, booking, shipment, status, backlog, lead time, delivery]
+    columns:
+      order_id: Unique order identifier.
+      dealer_id: Dealer that placed the order (FK to dealers).
+      order_date: Date the order was placed (ISO-8601 text, YYYY-MM-DD).
+      status: "Lifecycle status: 'Open', 'Shipped', 'Delivered', or 'Cancelled'."
+      ship_date: Date the order shipped (ISO-8601 text). NULL for Open and Cancelled orders.
+
+  - name: order_items
+    description: Order line items with quantity and the actual discounted unit price paid. Revenue and units come from here.
+    synonyms: [line item, order line, quantity, units, revenue, sales amount, price paid, volume]
+    columns:
+      order_item_id: Unique line identifier.
+      order_id: Parent order (FK to orders).
+      product_id: Product ordered (FK to products).
+      quantity: Units ordered on this line.
+      unit_price: Actual price paid per unit in USD after discount.
+
+relationships:
+  - {left: orders, right: dealers, join: orders.dealer_id = dealers.dealer_id}
+  - {left: order_items, right: orders, join: order_items.order_id = orders.order_id}
+  - {left: order_items, right: products, join: order_items.product_id = products.product_id}
+
+metrics:
+  - name: revenue
+    expression: SUM(order_items.quantity * order_items.unit_price)
+    description: Net revenue in USD. Always exclude cancelled orders (orders.status <> 'Cancelled').
+  - name: units_sold
+    expression: SUM(order_items.quantity)
+    description: Units sold. Always exclude cancelled orders.
+  - name: order_count
+    expression: COUNT(DISTINCT orders.order_id)
+    description: Number of orders. Include all statuses unless the question says otherwise.
+  - name: average_order_value
+    expression: SUM(order_items.quantity * order_items.unit_price) / COUNT(DISTINCT orders.order_id)
+    description: Revenue divided by number of orders, excluding cancelled orders.
+  - name: days_to_ship
+    expression: julianday(orders.ship_date) - julianday(orders.order_date)
+    description: Days between order and shipment, for orders with a ship_date.
+
+business_rules:
+  - Revenue, units sold, and average order value always exclude orders with status 'Cancelled'.
+  - Dates are ISO-8601 TEXT. In SQLite use strftime('%Y', order_date) for year and strftime('%Y-%m', order_date) for month.
+  - Express rates and percentages as a percentage from 0 to 100, rounded to 2 decimals.
+  - Round currency amounts to 2 decimals.
+  - '"Open orders" or "backlog" means status = ''Open''.'
+
+verified_queries:
+  - question: What was total revenue by product category in 2024?
+    sql: |
+      SELECT p.category, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue
+      FROM order_items oi
+      JOIN orders o ON oi.order_id = o.order_id
+      JOIN products p ON oi.product_id = p.product_id
+      WHERE o.status <> 'Cancelled' AND strftime('%Y', o.order_date) = '2024'
+      GROUP BY p.category
+      ORDER BY revenue DESC
+  - question: How many orders did each dealer in Canada place?
+    sql: |
+      SELECT d.dealer_name, COUNT(o.order_id) AS order_count
+      FROM dealers d
+      LEFT JOIN orders o ON o.dealer_id = d.dealer_id
+      WHERE d.country = 'Canada'
+      GROUP BY d.dealer_name
+      ORDER BY order_count DESC
+  - question: Which countries have the most dealers?
+    sql: |
+      SELECT country, COUNT(*) AS dealer_count
+      FROM dealers
+      GROUP BY country
+      ORDER BY dealer_count DESC

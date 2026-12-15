@@ -1,0 +1,16 @@
+{"text": "Contact me at jane.doe@example.com or 309-555-0142.", "entities": [{"type": "EMAIL", "value": "jane.doe@example.com"}, {"type": "PHONE", "value": "309-555-0142"}]}
+{"text": "My SSN is 123-45-6789.", "entities": [{"type": "SSN", "value": "123-45-6789"}]}
+{"text": "Card number 4111 1111 1111 1111 exp 12/27", "entities": [{"type": "CREDIT_CARD", "value": "4111 1111 1111 1111"}]}
+{"text": "Order 4111 1111 1111 1112 is delayed", "entities": []}
+{"text": "Server 10.24.8.17 is unreachable from the yard.", "entities": [{"type": "IP_ADDRESS", "value": "10.24.8.17"}]}
+{"text": "Use key AKIAIOSFODNN7EXAMPLE for the test bucket.", "entities": [{"type": "AWS_ACCESS_KEY", "value": "AKIAIOSFODNN7EXAMPLE"}]}
+{"text": "Part number 4410-2290-11 is backordered.", "entities": []}
+{"text": "Call (217) 555-0199 after 5pm.", "entities": [{"type": "PHONE", "value": "(217) 555-0199"}]}
+{"text": "Firmware version 1.2.3.4 fixed the display bug.", "entities": []}
+{"text": "Email support@dealer-portal.net with serial EX320-88812.", "entities": [{"type": "EMAIL", "value": "support@dealer-portal.net"}]}
+{"text": "+1 940 555 0175 is my cell.", "entities": [{"type": "PHONE", "value": "+1 940 555 0175"}]}
+{"text": "Machine hours 12040 and 7740 were recorded today.", "entities": []}
+{"text": "Wire the deposit from card 5500 0000 0000 0004.", "entities": [{"type": "CREDIT_CARD", "value": "5500 0000 0000 0004"}]}
+{"text": "SSN 000-12-3456 is not a valid number.", "entities": []}
+{"text": "Reach Raj at raj@example.co.in, laptop IP 192.168.1.20.", "entities": [{"type": "EMAIL", "value": "raj@example.co.in"}, {"type": "IP_ADDRESS", "value": "192.168.1.20"}]}
+{"text": "The invoice total was 1,250.00 on 2026-12-01.", "entities": []}

@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --all-packages
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - shared/bedrock-kit
+          - projects/01-text-to-sql-agent
+          - projects/02-hybrid-rag-evals
+          - projects/03-multi-agent-mcp
+          - projects/04-llm-guardrails
+          - projects/05-bedrock-serverless-rag
+    env:
+      LLM_PROVIDER: fake
+      EMBEDDINGS_PROVIDER: hashing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --all-packages
+      - run: uv run pytest ${{ matrix.package }}/tests
+
+  guardrail-eval-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --all-packages
+      - name: Fail the build if guardrail precision/recall regress
+        working-directory: projects/04-llm-guardrails
+        run: uv run promptshield eval --gate
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/05-bedrock-serverless-rag/infra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate

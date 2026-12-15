@@ -1,0 +1,24 @@
+[project]
+name = "hybrid-rag"
+version = "0.1.0"
+description = "Production-style RAG: hybrid BM25 + vector retrieval, reciprocal rank fusion, Bedrock reranking, cited answers, and an evaluation harness."
+requires-python = ">=3.11"
+dependencies = [
+    "bedrock-kit",
+    "numpy>=1.26",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+]
+
+[project.scripts]
+hybrid-rag = "hybrid_rag.cli:main"
+
+[tool.uv.sources]
+bedrock-kit = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hybrid_rag"]

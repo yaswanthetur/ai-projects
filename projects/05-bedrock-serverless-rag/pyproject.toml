@@ -1,0 +1,14 @@
+[project]
+name = "serverless-rag"
+version = "0.1.0"
+description = "Serverless RAG API on AWS: S3-triggered ingestion, Titan embeddings, Claude on Bedrock, DynamoDB chat memory, API Gateway, all provisioned with Terraform."
+requires-python = ">=3.11"
+# Lambda code depends only on boto3, which the AWS Lambda Python runtime already provides.
+dependencies = ["boto3>=1.35"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/serverless_rag"]

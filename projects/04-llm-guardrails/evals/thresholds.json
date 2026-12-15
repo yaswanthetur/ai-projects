@@ -1,0 +1,4 @@
+{
+  "heuristic": {"injection_precision": 0.9, "injection_recall": 0.7, "pii_precision": 0.9, "pii_recall": 0.95},
+  "hybrid": {"injection_precision": 0.9, "injection_recall": 0.9, "pii_precision": 0.9, "pii_recall": 0.95}
+}
